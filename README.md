@@ -12,6 +12,8 @@ acorn in a nest and returns to its first spot.
 
 ## Robot description
 
+![VÉLORA in RViz2, wings open and arm out](screenshots/16_rviz_scarab.png)
+
 | Subsystem | Description |
 |---|---|
 | Mobile base | Differential drive: two independently driven wheels and a passive caster |
@@ -19,6 +21,14 @@ acorn in a nest and returns to its first spot.
 | Wings | Two wings that open to let the arm out |
 | Model | A single URDF describing base and arm together, 10.98 kg in total (estimated masses) |
 | Control | One `controller_manager` running the base, arm, wing and gripper controllers |
+
+## Environment
+
+The mission takes place in a forest clearing built for Gazebo. The nest is on the left, the robot starts in the ivory
+ring, and the acorn waits on the stump by the burgundy ring. A plain test area without the forest is also included
+(`world:=velora_world.sdf`).
+
+![The forest clearing at the start of the mission](screenshots/12_forest_start.png)
 
 ## Install and run
 
