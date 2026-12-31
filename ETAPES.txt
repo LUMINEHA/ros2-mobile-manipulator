@@ -5,9 +5,13 @@ IL FAUT
 - Ubuntu 22.04 exactement, 64 bits Intel/AMD (une machine virtuelle convient)
 - au moins 12 Go libres (20 Go ou plus, c'est mieux) et Internet
 
-1. EXTRAIRE
-Dans Ubuntu, extraire VELORA.zip. Copier les dossiers "velora_ws" et "setup"
-dans le dossier personnel (Home).
+1. TÉLÉCHARGER ET EXTRAIRE
+Dans Ubuntu, ouvrir la page du projet :
+
+    https://github.com/LUMINEHA/ros2-mobile-manipulator
+
+Cliquer sur "Code", puis "Download ZIP", et extraire le fichier téléchargé.
+Copier les dossiers "velora_ws" et "setup" dans le dossier personnel (Home).
 
 2. INSTALLER ROS 2 ET GAZEBO (long, une seule fois)
 Ouvrir un terminal :
