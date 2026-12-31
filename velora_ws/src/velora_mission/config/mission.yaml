@@ -1,0 +1,9 @@
+# Positions in metres, measured from the robot's first spot (x forward, y left).
+mission:
+  ros__parameters:
+    target: [2.0, 0.0]            # where the robot stops (centre of the burgundy ring)
+    object: [2.29, 0.0, 0.20]     # centre of the acorn on its stump
+    delivery: [-0.65, 0.0, 0.20]  # the nest, behind the first spot
+    backup_distance: 0.25         # reverse before turning, so the tail misses the stand
+    cruise_speed: 0.30            # m/s
+    turn_speed: 0.8               # rad/s

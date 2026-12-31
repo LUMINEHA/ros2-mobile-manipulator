@@ -1,0 +1,125 @@
+<?xml version="1.0"?>
+<!-- 3-DOF arm: yaw, shoulder pitch, elbow pitch, plus a two-finger gripper.
+     All joints at 0 = arm straight up. Positive pitch leans forward (+x).
+     Folded inside the body: yaw 0, shoulder -pi/2 (backwards), elbow +pi (forearm comes back). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="turret_z" value="0.006"/>
+  <xacro:property name="shoulder_z" value="${shoulder_height - arm_floor - turret_z}"/>
+
+  <link name="arm_base_link">
+    <xacro:visual_cylinder r="0.045" h="0.006" xyz="0 0 0.003" material="silver"/>
+    <xacro:cylinder_inertial m="0.2" r="0.045" h="0.006" xyz="0 0 0.003"/>
+  </link>
+  <joint name="arm_base_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="arm_base_link"/>
+    <origin xyz="${arm_x} 0 ${arm_floor - wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="turret_link">
+    <xacro:visual_cylinder r="0.038" h="0.016" xyz="0 0 0.008" material="burgundy"/>
+    <xacro:visual_box size="0.036 0.010 ${shoulder_z + 0.012}" material="burgundy"
+                      xyz="0 ${upper_arm_side - 0.024} ${(shoulder_z + 0.012)/2}"/>
+    <xacro:visual_box size="0.036 0.040 0.014" xyz="0 ${upper_arm_side - 0.009} 0.007" material="burgundy"/>
+    <xacro:cylinder_inertial m="${turret_mass}" r="0.040" h="0.030" xyz="0 -0.02 0.015"/>
+  </link>
+  <joint name="arm_yaw_joint" type="revolute">
+    <parent link="arm_base_link"/>
+    <child link="turret_link"/>
+    <origin xyz="0 0 ${turret_z}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.05" upper="3.05" effort="10.0" velocity="1.5"/>
+    <dynamics damping="0.2" friction="0.05"/>
+  </joint>
+
+  <link name="upper_arm_link">
+    <xacro:visual_cylinder r="0.013" h="${upper_arm_length}"
+                           xyz="0 ${upper_arm_side} ${upper_arm_length/2}" material="silver"/>
+    <collision>
+      <origin xyz="0 ${upper_arm_side} ${upper_arm_length/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.015" length="${upper_arm_length}"/></geometry>
+    </collision>
+    <xacro:box_inertial m="${upper_arm_mass}" x="0.030" y="0.030" z="${upper_arm_length}"
+                        xyz="0 ${upper_arm_side} ${upper_arm_length/2}"/>
+  </link>
+  <xacro:trim parent="upper_arm_link" colour="ivory"><shapes>
+    <xacro:visual_cylinder r="0.021" h="0.030" xyz="0 ${upper_arm_side} 0" rpy="${pi/2} 0 0" material="ivory"/>
+    <xacro:visual_cylinder r="0.020" h="0.030" xyz="0 ${upper_arm_side} ${upper_arm_length}" rpy="${pi/2} 0 0" material="ivory"/>
+  </shapes></xacro:trim>
+  <xacro:trim parent="upper_arm_link" colour="burgundy"><shapes>
+    <xacro:visual_cylinder r="0.0155" h="0.060" xyz="0 ${upper_arm_side} ${upper_arm_length/2}" material="burgundy"/>
+  </shapes></xacro:trim>
+  <joint name="arm_shoulder_joint" type="revolute">
+    <parent link="turret_link"/>
+    <child link="upper_arm_link"/>
+    <origin xyz="0 0 ${shoulder_z}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.65" upper="1.65" effort="15.0" velocity="1.5"/>
+    <dynamics damping="0.3" friction="0.05"/>
+  </joint>
+
+  <link name="forearm_link">
+    <xacro:visual_cylinder r="0.012" h="${forearm_length}" xyz="0 0 ${forearm_length/2}" material="silver"/>
+    <!-- elbow axle, reaches across to the upper arm -->
+    <xacro:visual_cylinder r="0.013" h="0.050" xyz="0 -0.012 0" rpy="${pi/2} 0 0" material="silver"/>
+    <collision>
+      <origin xyz="0 0 ${forearm_length/2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.013" length="${forearm_length}"/></geometry>
+    </collision>
+    <xacro:box_inertial m="${forearm_mass}" x="0.026" y="0.026" z="${forearm_length}"
+                        xyz="0 0 ${forearm_length/2}"/>
+  </link>
+  <joint name="arm_elbow_joint" type="revolute">
+    <parent link="upper_arm_link"/>
+    <child link="forearm_link"/>
+    <origin xyz="0 0 ${upper_arm_length}" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.5" upper="3.2" effort="10.0" velocity="2.0"/>
+    <dynamics damping="0.2" friction="0.05"/>
+  </joint>
+
+  <link name="gripper_link">
+    <xacro:visual_box size="0.030 0.092 0.022" xyz="0 0 0.011" material="charcoal"/>
+    <collision>
+      <origin xyz="0 0 0.011" rpy="0 0 0"/>
+      <geometry><box size="0.030 0.092 0.022"/></geometry>
+    </collision>
+    <xacro:box_inertial m="${gripper_mass}" x="0.030" y="0.092" z="0.022" xyz="0 0 0.011"/>
+  </link>
+  <joint name="gripper_joint" type="fixed">
+    <parent link="forearm_link"/>
+    <child link="gripper_link"/>
+    <origin xyz="0 0 ${forearm_length}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Each finger slides towards the middle: 0 = open, 0.020 = fully closed on a small object -->
+  <xacro:macro name="finger" params="name side">
+    <link name="${name}_finger_link">
+      <xacro:visual_box size="0.020 0.010 ${finger_length}" xyz="0 ${side*0.005} ${finger_length/2}" material="silver"/>
+      <collision>
+        <origin xyz="0 ${side*0.005} ${finger_length/2}" rpy="0 0 0"/>
+        <geometry><box size="0.020 0.010 ${finger_length}"/></geometry>
+      </collision>
+      <xacro:box_inertial m="${finger_mass}" x="0.020" y="0.010" z="${finger_length}"
+                          xyz="0 ${side*0.005} ${finger_length/2}"/>
+    </link>
+    <joint name="${name}_finger_joint" type="prismatic">
+      <parent link="gripper_link"/>
+      <child link="${name}_finger_link"/>
+      <origin xyz="0 ${side*finger_gap} 0.022" rpy="0 0 0"/>
+      <axis xyz="0 ${-side} 0"/>
+      <limit lower="0.0" upper="0.025" effort="8.0" velocity="0.1"/>
+      <dynamics damping="1.0" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+  <xacro:finger name="left" side="1"/>
+  <xacro:finger name="right" side="-1"/>
+
+  <!-- Tool centre point, between the fingertips -->
+  <link name="tool_link"/>
+  <joint name="tool_joint" type="fixed">
+    <parent link="gripper_link"/>
+    <child link="tool_link"/>
+    <origin xyz="0 0 ${tool_length}" rpy="0 0 0"/>
+  </joint>
+</robot>

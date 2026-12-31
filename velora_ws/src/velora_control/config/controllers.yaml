@@ -1,0 +1,66 @@
+# One controller_manager for the whole robot (it runs inside Gazebo).
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    diff_drive_controller:                    # the two wheels
+      type: diff_drive_controller/DiffDriveController
+    arm_controller:                           # the 3 joints of the arm
+      type: joint_trajectory_controller/JointTrajectoryController
+    wings_controller:                         # the two wings
+      type: joint_trajectory_controller/JointTrajectoryController
+    gripper_controller:                       # the two fingers
+      type: joint_trajectory_controller/JointTrajectoryController
+
+arm_controller:
+  ros__parameters:
+    joints: [arm_yaw_joint, arm_shoulder_joint, arm_elbow_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+wings_controller:
+  ros__parameters:
+    joints: [left_wing_joint, right_wing_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+gripper_controller:
+  ros__parameters:
+    joints: [left_finger_joint, right_finger_joint]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+    # Must match velora_description/urdf/properties.xacro
+    wheel_separation: 0.34
+    wheel_radius: 0.075
+    # Calibrated with half turns: odometry and true angle then agree best
+    wheel_separation_multiplier: 1.0026
+
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    enable_odom_tf: true
+    open_loop: false
+    publish_rate: 50.0
+    pose_covariance_diagonal: [0.001, 0.001, 1.0e6, 1.0e6, 1.0e6, 0.01]
+    twist_covariance_diagonal: [0.001, 1.0e6, 1.0e6, 1.0e6, 1.0e6, 0.01]
+
+    use_stamped_vel: false
+    cmd_vel_timeout: 0.5        # safety: stops if commands stop arriving
+
+    linear.x.has_velocity_limits: true
+    linear.x.max_velocity: 0.5
+    linear.x.min_velocity: -0.5
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 0.6
+    linear.x.min_acceleration: -0.6
+    angular.z.has_velocity_limits: true
+    angular.z.max_velocity: 1.5
+    angular.z.min_velocity: -1.5
+    angular.z.has_acceleration_limits: true
+    angular.z.max_acceleration: 2.0
+    angular.z.min_acceleration: -2.0

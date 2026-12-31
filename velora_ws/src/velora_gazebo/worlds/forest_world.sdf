@@ -1,0 +1,143 @@
+<?xml version="1.0"?>
+<!-- Forest clearing. First spot (ivory ring) at (0,0), target (burgundy ring) at (2,0), acorn on a tree
+     stump just after the target, nest on a stump behind the first spot.
+     The scenery meshes are made by scripts/make_forest.py -->
+<sdf version="1.8">
+  <world name="velora_world">
+    <physics name="default" type="ignored">
+      <max_step_size>0.005</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+
+    <scene>
+      <ambient>0.46 0.48 0.44 1</ambient>
+      <background>0.81 0.89 0.71 1</background>
+      <grid>false</grid>
+    </scene>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.60 0.55 0.45 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.2 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+      </link>
+    </model>
+
+    <model name="forest">
+      <static>true</static>
+      <link name="link">
+        <visual name="ground">
+          <cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>../models/forest/ground.obj</uri></mesh></geometry>
+        </visual>
+        <visual name="trees">
+          <geometry><mesh><uri>../models/forest/trees.obj</uri></mesh></geometry>
+        </visual>
+        <visual name="leaves">
+          <cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>../models/forest/leaves.obj</uri></mesh></geometry>
+        </visual>
+        <visual name="plants">
+          <geometry><mesh><uri>../models/forest/plants.obj</uri></mesh></geometry>
+        </visual>
+        <visual name="grass">
+          <cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>../models/forest/grass.obj</uri></mesh></geometry>
+        </visual>
+        <visual name="backdrop">
+          <cast_shadows>false</cast_shadows>
+          <geometry><mesh><uri>../models/forest/backdrop.obj</uri></mesh></geometry>
+        </visual>
+        <!-- The nearest trees are solid -->
+        <collision name="tree_1">
+          <pose>-1.35 1.75 1 0 0 0</pose>
+          <geometry><cylinder><radius>0.19</radius><length>2</length></cylinder></geometry>
+        </collision>
+        <collision name="tree_2">
+          <pose>0.3 2.05 1 0 0 0</pose>
+          <geometry><cylinder><radius>0.17</radius><length>2</length></cylinder></geometry>
+        </collision>
+        <collision name="tree_3">
+          <pose>1.75 1.7 1 0 0 0</pose>
+          <geometry><cylinder><radius>0.2</radius><length>2</length></cylinder></geometry>
+        </collision>
+        <collision name="tree_4">
+          <pose>3.35 1.45 1 0 0 0</pose>
+          <geometry><cylinder><radius>0.22</radius><length>2</length></cylinder></geometry>
+        </collision>
+        <collision name="tree_5">
+          <pose>-2.9 0.95 1 0 0 0</pose>
+          <geometry><cylinder><radius>0.23</radius><length>2</length></cylinder></geometry>
+        </collision>
+        <collision name="tree_6">
+          <pose>4.3 -0.6 1 0 0 0</pose>
+          <geometry><cylinder><radius>0.22</radius><length>2</length></cylinder></geometry>
+        </collision>
+      </link>
+    </model>
+    <!-- The stump is fixed; the acorn is free: only the gripper can hold it -->
+    <model name="stand">
+      <static>true</static>
+      <pose>2.29 0 0 0 0 0</pose>
+      <link name="link">
+        <collision name="post_collision">
+          <pose>0 0 0.09 0 0 0</pose>
+          <geometry><cylinder><radius>0.03</radius><length>0.18</length></cylinder></geometry>
+        </collision>
+        <visual name="stump">
+          <geometry><mesh><uri>../models/forest/stump.obj</uri></mesh></geometry>
+        </visual>
+      </link>
+    </model>
+    <!-- The nest, behind the first spot. Its twigs are only decoration: the acorn rests on the stump -->
+    <model name="delivery_stand">
+      <static>true</static>
+      <pose>-0.65 0 0 0 0 0</pose>
+      <link name="link">
+        <collision name="post_collision">
+          <pose>0 0 0.09 0 0 0</pose>
+          <geometry><cylinder><radius>0.07</radius><length>0.18</length></cylinder></geometry>
+        </collision>
+        <visual name="stump_and_nest">
+          <geometry><mesh><uri>../models/forest/nest.obj</uri></mesh></geometry>
+        </visual>
+      </link>
+    </model>
+    <model name="object">
+      <pose>2.29 0 0.2 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.1</mass>
+          <inertia><ixx>2.67e-5</ixx><iyy>2.67e-5</iyy><izz>2.67e-5</izz></inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><cylinder><radius>0.02</radius><length>0.04</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
+        </collision>
+        <visual name="acorn">
+          <geometry><mesh><uri>../models/forest/acorn.obj</uri></mesh></geometry>
+        </visual>
+      </link>
+      <!-- True position of the object: only for measuring, never used by the robot -->
+      <plugin filename="ignition-gazebo-odometry-publisher-system" name="ignition::gazebo::systems::OdometryPublisher">
+        <odom_topic>/ground_truth/object</odom_topic>
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>object</robot_base_frame>
+        <odom_publish_frequency>20</odom_publish_frequency>
+        <dimensions>3</dimensions>
+      </plugin>
+    </model>
+  </world>
+</sdf>

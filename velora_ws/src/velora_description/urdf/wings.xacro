@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- Two wings that open to their own side, like a real beetle: 0 = closed, ${wing_open} rad = open.
+     The hinge axis is tilted, so a wing swings outwards and rises above the wheel at the same time. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="wing" params="name side">
+    <xacro:property name="mesh_xyz" value="${-wing_hinge_x} ${-side*wing_hinge_y} ${-wing_hinge_z}"/>
+    <link name="${name}_wing_link">
+      <xacro:visual_mesh file="wing_${name}" material="burgundy" xyz="${mesh_xyz}"/>
+      <!-- No collision shape: the clearance to the arm is checked by a test instead -->
+      <xacro:box_inertial m="${wing_mass}" x="0.36" y="0.10" z="0.08"
+                          xyz="${-0.13 - wing_hinge_x} ${side*(0.075 - wing_hinge_y)} ${0.145 - wing_hinge_z}"/>
+    </link>
+    <joint name="${name}_wing_joint" type="revolute">
+      <parent link="base_link"/>
+      <child link="${name}_wing_link"/>
+      <origin xyz="${wing_hinge_x} ${side*wing_hinge_y} ${wing_hinge_z}" rpy="0 0 0"/>
+      <axis xyz="${-side*0.1794} 0.4037 ${-side*0.8971}"/>
+      <!-- lower is just under 0: Gazebo blocks a motor whose joint rests on its limit -->
+      <limit lower="-0.05" upper="${wing_open + 0.05}" effort="5.0" velocity="1.5"/>
+      <dynamics damping="0.1" friction="0.02"/>
+    </joint>
+  </xacro:macro>
+  <xacro:wing name="left" side="1"/>
+  <xacro:wing name="right" side="-1"/>
+</robot>

@@ -1,0 +1,130 @@
+<?xml version="1.0"?>
+<!-- Scarab body on a differential-drive base. x forward, y left, z up (REP 103). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Visual-only helpers -->
+  <xacro:macro name="visual_box" params="size xyz material">
+    <visual>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry><box size="${size}"/></geometry>
+      <xacro:paint name="${material}"/>
+    </visual>
+  </xacro:macro>
+  <xacro:macro name="visual_cylinder" params="r h material xyz:='0 0 0' rpy:='0 0 0'">
+    <visual>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <geometry><cylinder radius="${r}" length="${h}"/></geometry>
+      <xacro:paint name="${material}"/>
+    </visual>
+  </xacro:macro>
+  <xacro:macro name="visual_sphere" params="r xyz material">
+    <visual>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry><sphere radius="${r}"/></geometry>
+      <xacro:paint name="${material}"/>
+    </visual>
+  </xacro:macro>
+  <!-- Curved shape from the meshes folder, drawn in base_link coordinates -->
+  <xacro:macro name="visual_mesh" params="file material xyz:='0 0 0'">
+    <visual>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry><mesh filename="file://$(find velora_description)/meshes/${file}.obj"/></geometry>
+      <xacro:paint name="${material}"/>
+    </visual>
+  </xacro:macro>
+
+  <!-- Massless fixed link holding the shapes of one colour. RViz2 paints a whole link with a
+       single colour, so each extra colour needs its own link. Gazebo merges it into the parent. -->
+  <xacro:macro name="trim" params="parent colour **shapes">
+    <link name="${parent}_${colour}"><xacro:insert_block name="shapes"/></link>
+    <joint name="${parent}_${colour}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${parent}_${colour}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Ground projection of the axle centre. No inertia: KDL dislikes a root with mass. -->
+  <link name="base_footprint"/>
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <xacro:visual_mesh file="belly" material="charcoal"/>
+    <xacro:visual_mesh file="head_charcoal" material="charcoal"/>
+    <!-- Collision is only the tub and the head: the space under the wings stays free for the object -->
+    <collision name="belly">
+      <origin xyz="${chassis_x} 0 ${chassis_z}" rpy="0 0 0"/>
+      <geometry><box size="${chassis_length} ${chassis_width} ${chassis_height}"/></geometry>
+    </collision>
+    <collision name="head">
+      <origin xyz="0.112 0 0.050" rpy="0 0 0"/>
+      <geometry><box size="0.120 0.120 0.080"/></geometry>
+    </collision>
+    <xacro:box_inertial m="${chassis_mass}" x="${chassis_length}" y="${chassis_width}"
+                        z="${chassis_height}" xyz="${chassis_x} 0 ${chassis_z}"/>
+  </link>
+  <xacro:trim parent="base_link" colour="burgundy"><shapes>
+    <xacro:visual_mesh file="body_burgundy" material="burgundy"/>
+  </shapes></xacro:trim>
+  <xacro:trim parent="base_link" colour="silver"><shapes>
+    <xacro:visual_mesh file="head_silver" material="silver"/>
+  </shapes></xacro:trim>
+  <xacro:trim parent="base_link" colour="ivory"><shapes>
+    <xacro:visual_mesh file="head_ivory" material="ivory"/>
+    <!-- name field on both sides -->
+    <xacro:visual_mesh file="plate_left" material="ivory"/>
+    <xacro:visual_mesh file="plate_right" material="ivory"/>
+  </shapes></xacro:trim>
+  <xacro:trim parent="base_link" colour="black"><shapes>
+    <xacro:visual_mesh file="name_left" material="black"/>
+    <xacro:visual_mesh file="name_right" material="black"/>
+  </shapes></xacro:trim>
+
+  <!-- side: +1 left, -1 right. Positive joint velocity drives forward on both wheels. -->
+  <xacro:macro name="drive_wheel" params="name side">
+    <link name="${name}_wheel_link">
+      <xacro:visual_cylinder r="${wheel_radius}" h="${wheel_width}" rpy="${pi/2} 0 0" material="charcoal"/>
+      <!-- Narrow contact band: a full-width cylinder scrubs sideways when turning -->
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_contact_width}"/></geometry>
+      </collision>
+      <xacro:cylinder_inertial m="${wheel_mass}" r="${wheel_radius}" h="${wheel_width}" rpy="${pi/2} 0 0"/>
+    </link>
+    <xacro:trim parent="${name}_wheel_link" colour="silver"><shapes>
+      <xacro:visual_mesh file="wheel_silver" material="silver"/>
+    </shapes></xacro:trim>
+    <xacro:trim parent="${name}_wheel_link" colour="burgundy"><shapes>
+      <xacro:visual_cylinder r="0.013" h="${wheel_width + 0.012}" rpy="${pi/2} 0 0" material="burgundy"/>
+    </shapes></xacro:trim>
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel_link"/>
+      <origin xyz="0 ${side*wheel_separation/2} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="5.0" velocity="15.0"/>
+      <dynamics damping="0.02" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+  <xacro:drive_wheel name="left" side="1"/>
+  <xacro:drive_wheel name="right" side="-1"/>
+
+  <link name="caster_link">
+    <visual>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+      <xacro:paint name="silver"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${caster_radius}"/></geometry>
+    </collision>
+    <xacro:sphere_inertial m="${caster_mass}" r="${caster_radius}"/>
+  </link>
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_link"/>
+    <origin xyz="${caster_x} 0 ${caster_radius - wheel_radius}" rpy="0 0 0"/>
+  </joint>
+</robot>

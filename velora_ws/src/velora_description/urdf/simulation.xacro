@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<!-- Gazebo Fortress + ros2_control. One hardware system, hence one controller_manager. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="wheel_interface" params="name">
+    <joint name="${name}">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+  <!-- start: initial angle, so the robot appears with its arm folded -->
+  <xacro:macro name="position_interface" params="name start">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">${start}</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="velora_system" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:wheel_interface name="left_wheel_joint"/>
+    <xacro:wheel_interface name="right_wheel_joint"/>
+    <xacro:position_interface name="arm_yaw_joint" start="0.0"/>
+    <xacro:position_interface name="arm_shoulder_joint" start="${-pi/2}"/>
+    <xacro:position_interface name="arm_elbow_joint" start="${pi}"/>
+    <xacro:position_interface name="left_wing_joint" start="0.0"/>
+    <xacro:position_interface name="right_wing_joint" start="0.0"/>
+    <xacro:position_interface name="left_finger_joint" start="0.0"/>
+    <xacro:position_interface name="right_finger_joint" start="0.0"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <ros>
+        <remapping>/diff_drive_controller/cmd_vel_unstamped:=/cmd_vel</remapping>
+        <remapping>/diff_drive_controller/odom:=/odom</remapping>
+      </ros>
+      <parameters>$(arg controllers_file)</parameters>
+    </plugin>
+    <!-- True pose from the simulator: a reference for measuring odometry error, never used for control -->
+    <plugin filename="ignition-gazebo-odometry-publisher-system"
+            name="ignition::gazebo::systems::OdometryPublisher">
+      <odom_topic>/ground_truth/odom</odom_topic>
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <dimensions>3</dimensions>
+    </plugin>
+  </gazebo>
+
+  <!-- The caster is a fixed ball, so it must slide freely -->
+  <gazebo reference="caster_joint"><preserveFixedJoint>true</preserveFixedJoint></gazebo>
+  <gazebo reference="caster_link"><mu1>0.01</mu1><mu2>0.01</mu2></gazebo>
+  <gazebo reference="left_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  <gazebo reference="right_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+
+  <!-- Rubber finger pads -->
+  <gazebo reference="left_finger_link"><mu1>2.0</mu1><mu2>2.0</mu2></gazebo>
+  <gazebo reference="right_finger_link"><mu1>2.0</mu1><mu2>2.0</mu2></gazebo>
+</robot>

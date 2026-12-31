@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- VELORA: single entry point. Base + wings + arm form ONE robot description.
+     use_sim:=true adds the Gazebo and ros2_control parts. -->
+<robot name="velora" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="use_sim" default="false"/>
+  <xacro:arg name="controllers_file" default=""/>
+
+  <xacro:include filename="properties.xacro"/>
+  <xacro:include filename="materials.xacro"/>
+  <xacro:include filename="inertials.xacro"/>
+  <xacro:include filename="base.xacro"/>
+  <xacro:include filename="wings.xacro"/>
+  <xacro:include filename="arm.xacro"/>
+
+  <xacro:if value="$(arg use_sim)">
+    <xacro:include filename="simulation.xacro"/>
+  </xacro:if>
+</robot>

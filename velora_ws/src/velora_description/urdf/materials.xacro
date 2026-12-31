@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- The colour is written inside every visual: urdfdom only resolves a shared (global)
+     material for the FIRST visual of a link, the others would turn black or change colour. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- black is only for the name; burgundy #641E35, charcoal #202126, silver #B9B9BD, ivory #F1E8E5 -->
+  <xacro:property name="palette" value="${dict(burgundy='0.392 0.118 0.208 1',
+                                               charcoal='0.125 0.129 0.149 1',
+                                               silver='0.725 0.725 0.741 1',
+                                               ivory='0.945 0.910 0.898 1',
+                                               black='0.02 0.02 0.02 1')}"/>
+  <xacro:macro name="paint" params="name">
+    <material name="${name}"><color rgba="${palette[name]}"/></material>
+  </xacro:macro>
+</robot>

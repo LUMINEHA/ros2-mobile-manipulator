@@ -1,0 +1,9 @@
+----------------- RESULTS (measured with the true positions) -----------------
+Error on arrival at the target :    1.6 mm
+Error back on the first spot   :    4.5 mm, 0.25 deg
+Largest tilt during the mission:   0.00 deg
+Object put down on its stand   : yes, 2.0 mm from the centre
+Smallest distance to tipping, weight only: 80.7 mm
+Smallest distance to tipping, moving     : 77.8 mm
+Largest tilt recorded                    : 0.00 deg
+MISSION SUCCEEDED

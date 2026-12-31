@@ -1,0 +1,39 @@
+VÉLORA - installer et lancer le robot
+=====================================
+
+IL FAUT
+- Ubuntu 22.04 exactement, 64 bits Intel/AMD (une machine virtuelle convient)
+- au moins 12 Go libres (20 Go ou plus, c'est mieux) et Internet
+
+1. EXTRAIRE
+Dans Ubuntu, extraire VELORA.zip. Copier les dossiers "velora_ws" et "setup"
+dans le dossier personnel (Home).
+
+2. INSTALLER ROS 2 ET GAZEBO (long, une seule fois)
+Ouvrir un terminal :
+
+    sudo bash ~/setup/install_velora_env.sh
+
+Attendre "DONE". Si l'installation s'interrompt, relancer la même commande.
+Ensuite, fermer le terminal et en ouvrir un nouveau.
+
+3. COMPILER
+
+    cd ~/velora_ws && colcon build
+
+4. LANCER LA MISSION
+
+    source ~/velora_ws/install/setup.bash
+    ros2 launch velora_mission mission.launch.py
+
+Gazebo s'ouvre (vue noire quelques secondes : normal). La mission démarre
+après 15 secondes et dure environ 1 min 30. Ctrl+C pour arrêter.
+
+VOIR SEULEMENT LE ROBOT (RViz)
+
+    source ~/velora_ws/install/setup.bash
+    ros2 launch velora_description display.launch.py
+
+EN CAS DE PROBLÈME
+- "MISSION STOPPED" : le message dit quelle étape a échoué. Ctrl+C, puis relancer.
+- Un fichier a été modifié : refaire l'étape 3, puis l'étape 4.
