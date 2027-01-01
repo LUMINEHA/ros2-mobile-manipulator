@@ -8,7 +8,7 @@ IL FAUT
 1. TÉLÉCHARGER ET EXTRAIRE
 Dans Ubuntu, ouvrir la page du projet :
 
-    https://github.com/LUMINEHA/ros2-mobile-manipulator
+    https://github.com/LUMINEHA/velora-mobile-manipulator
 
 Cliquer sur "Code", puis "Download ZIP", et extraire le fichier téléchargé.
 Copier les dossiers "velora_ws" et "setup" dans le dossier personnel (Home).
